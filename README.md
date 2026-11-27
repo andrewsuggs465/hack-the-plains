@@ -28,7 +28,12 @@ To open registration, set `registration.status: open` and `registration.url` in 
 
 ## Theme
 
-Colors are in `src/styles/theme.css`. Keep the contrast notes in that file true.
+Follows the AU Mesh x IEEE Hackathon brand guidelines: The Grid on blue as
+the ground, white blocks for text, Acumin Pro and Auger Mono. Colors and
+faces are in `src/styles/theme.css`. Keep the contrast notes in that file true.
+
+The brand fonts are Adobe Fonts. Libre Franklin and DM Mono stand in until a
+kit is added (see the comment in `Layout.astro`).
 
 ## Images
 
@@ -36,7 +41,8 @@ All from the designer. Put them in `public/` and reference them by path.
 
 | Asset | Where | Size |
 | --- | --- | --- |
-| Hero art | `event.yaml` `hero_art` | 1600px wide |
+| Event logo | `public/logo.svg` (full lockup) and `public/logo-mark.svg` (same file with the host marks removed), set in `event.yaml` | SVG |
+| Schematic symbols | `public/symbols/`, from `hack-the-plains-symbols`, recolored white; placed in `src/components/Symbols.astro` | SVG |
 | Favicon | `public/favicon.svg`, uncomment in `Layout.astro` | SVG |
 | Social image | `public/og.png`, uncomment in `Layout.astro` | 1200x630 |
 | Host and partner logos | `public/logos/`, set `logo` in `event.yaml` | SVG, 40px tall on screen |

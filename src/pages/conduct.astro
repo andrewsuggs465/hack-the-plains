@@ -1,23 +1,57 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Text from '../components/Text.astro';
+import conduct from '../data/conduct.yaml';
+import { url } from '../lib/url';
 ---
 <Layout title="Code of Conduct">
-  <section class="frame page">
-    <h1>Code of Conduct</h1>
-    <div class="prose">
-      <p><Text value="The Code of Conduct is not yet finished." /></p>
-    </div>
+  <section class="frame block">
+    <h1 class="tab">Code of Conduct</h1>
+
+    <div class="panel"><div class="conduct">
+      <p class="intro"><Text value={conduct.intro} /></p>
+      {conduct.sections.map((r: any) => (
+        <section>
+          <h2>{r.title}</h2>
+          {r.text && <p><Text value={r.text} /></p>}
+          {r.quote && <blockquote><p>{r.quote}</p></blockquote>}
+          {r.list && <ul>{r.list.map((i: string) => <li><Text value={i} /></li>)}</ul>}
+          {r.more && [r.more].flat().map((m: string) => <p><Text value={m} /></p>)}
+          {r.link && [r.link].flat().map((l: any) => <p class="link"><a href={url(l.href)}>{l.text}</a></p>)}
+        </section>
+      ))}
+    </div></div>
   </section>
 </Layout>
 
 <style>
-  .page { padding-block: var(--s6) var(--s7); }
-  h1 {
-    font-size: clamp(2.25rem, 4vw + 1rem, 3.5rem);
-    font-weight: 800;
-    line-height: 1;
-    letter-spacing: -0.02em;
-    margin-bottom: var(--s5);
+  /* Same construction as the guide: one column at the 65ch measure, mono
+     subheaders on a 2px ink rule. */
+  .conduct {
+    display: grid;
+    gap: var(--s6);
+    max-width: var(--measure);
   }
+  .intro { font-size: 1.125rem; }
+
+  .conduct h2 {
+    font-family: var(--mono);
+    font-weight: 400;
+    font-size: 1.25rem;
+    padding-bottom: var(--s2);
+    margin-bottom: var(--s3);
+    border-bottom: 2px solid var(--ink);
+  }
+  .conduct section > * + * { margin-top: var(--s3); }
+
+  /* The constitution's clause, quoted word for word: set off by a blue rule
+     so it reads as cited text, not ours. */
+  blockquote {
+    margin-inline: 0;
+    padding-left: var(--s4);
+    border-left: 3px solid var(--blue);
+  }
+
+  ul { padding-left: 1.2em; }
+  li + li { margin-top: var(--s2); }
 </style>

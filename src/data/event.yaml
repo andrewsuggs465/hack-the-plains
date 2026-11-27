@@ -12,27 +12,39 @@ dates: January 22–24, 2027
 hours: Friday 5:00 PM to Sunday 1:00 PM
 
 venue: Brown-Kopel Engineering Student Achievement Center
-room: Grand Hall A and B, third floor
+room: Grand Hall, third floor
 address: 152 Wilmore Dr, Auburn, AL 36849   # also used for the map link
 city: Auburn University, Auburn, AL
-who: Up to 60 Auburn engineering students
-cost: TBD
-theme: TBA
+who: Up to 60 Auburn students
+cost: Free
+theme: Sustainability
+food: Provided all weekend
 
-lede: "Get a design problem Friday night, build a working solution in the Makerspace, and demo it live on Sunday. Bring a team of up to six or join one at registration."
+# Pitch block under the logo, worded as on Flyer Rev. 02.
+headline: "Never built hardware?"
+headline_highlight: "Perfect."
+pitch: "Build your own prototype with sensors, microcontrollers, and edge AI to solve problems facing Auburn's campus."
+tag: "No experience required."
+prizes:
+  - amount: $500
+    label: Cash prize for first place
+  - amount: $250
+    label: Cash prize for runner-up
+
+lede: "Get a design problem Friday night, build a working solution in the Makerspace, and demo it live on Sunday. Bring a team of up to five or join one at registration."
 
 # status: upcoming | open | closed
 #   upcoming  shows "Registration opens <opens>", no button
 #   open      shows the Register button, linking to url
 #   closed    shows "Registration is closed"
 registration:
-  status: upcoming
+  status: open
   opens: December 1, 8:00 AM
-  url: ""
+  url: https://auburn.qualtrics.com/jfe/form/SV_71XZi0rPkPIcz2K
 
 sponsor_form: ""   # sponsor interest form link, TBD
 email: aumeshclub@outlook.com
-disclaimer: Built by Claude. All content by organizers.
+disclaimer: Built by Claude. All content by organizers. Graphic design by humans.
 
 # Logos go in public/logos/. Leave logo empty to show the name as text.
 hosts:
@@ -42,11 +54,18 @@ hosts:
   - name: Auburn IEEE
     url: https://ieee.auburn.edu
     logo: /logos/auburn-ieee.png
+# Departments that fund the event. Shown in the footer and the home page's
+# Sponsors section, separate from the paid tiers in sponsors.yaml.
+sponsored_by:
+  - name: Auburn University Department of Electrical and Computer Engineering
+    url: https://eng.auburn.edu/ece/
 partners:
   - name: Auburn Makerspace
     url: https://makerspace.eng.auburn.edu
     logo: /logos/auburn-makerspace.png
 
-# Designer art for the hero. Leave empty until it exists.
-hero_art: ""
-hero_art_alt: ""
+# Event logo from the designer's final files. logo is the full lockup with
+# the host marks (home page); logo_mark is the same file cropped to the
+# Hack the Plains wordmark with the host marks removed (sticky banner).
+logo: /logo.svg
+logo_mark: /logo-mark.svg

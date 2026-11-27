@@ -1,0 +1,69 @@
+---
+// Schematic symbols scattered on the grid outside the frame, like the
+// symbols around the logo on the flyer. All come from
+// hack-the-plains-symbols/flyer-symbols (KiCad), recolored white, and every
+// one carries a reference and a value (no "?" or REF** placeholders).
+//
+// w is the SVG's own width in mm. Every symbol draws at the same --mm scale
+// so their line weights and label sizes match each other.
+import { url } from '../lib/url';
+
+type Sym = { file: string; w: number; side: 'l' | 'r'; row: number; dx?: number; big?: boolean };
+const symbols: Sym[] = [
+  { file: 'F1_Fuse', w: 5.42, side: 'l', row: 4 },
+  { file: 'SW1_Button', w: 10.31, side: 'l', row: 11, dx: -0.25 },
+  { file: 'U2_BME280', w: 25.6, side: 'l', row: 16, big: true },
+  { file: 'Y1_Crystal', w: 7.77, side: 'l', row: 23, dx: 0.25 },
+  { file: 'J1_USB-C', w: 25.6, side: 'l', row: 29, big: true },
+  { file: 'R1_0ohm', w: 3.88, side: 'l', row: 38 },
+  { file: 'AE1_Antenna', w: 10.15, side: 'r', row: 3, dx: 0.25 },
+  { file: 'R1_0ohm', w: 3.88, side: 'r', row: 9 },
+  { file: 'U1_ESP32-S3', w: 33.08, side: 'r', row: 14, big: true },
+  { file: 'D1_LED', w: 8.53, side: 'r', row: 22, dx: -0.25 },
+  { file: 'BT1_Battery', w: 9.3, side: 'r', row: 29 },
+  { file: 'F1_Fuse', w: 5.42, side: 'r', row: 36, dx: 0.25 },
+];
+---
+<div class="symbols" aria-hidden="true">
+  {symbols.map((s) => (
+    <img
+      class:list={['sym', s.side, { big: s.big }]}
+      src={url(`/symbols/${s.file}.svg`)}
+      alt=""
+      style={`--w:${s.w};--row:${s.row};--dx:${s.dx ?? 0}`}
+    />
+  ))}
+</div>
+
+<style>
+  /* Clipped to the page, so rows past the end of a short page just don't
+     show instead of making the page taller. */
+  .symbols {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  /* The gutter is the space between the frame (11 cells = 1056px at these
+     widths) and the page edge. Small symbols (up to 124px) fit from 1360px,
+     where each gutter is about 145px; the chips (307 to 397px) from 1880px,
+     where it is about 405px. */
+  .sym {
+    display: none;
+    position: absolute;
+    width: calc(var(--w) * var(--mm));
+    top: calc(var(--row) * var(--cell));
+    --gutter-mid: calc((50% - 5.5 * var(--cell)) / 2);
+  }
+  .l { left: calc(var(--gutter-mid) + var(--dx) * var(--cell)); translate: -50% 0; }
+  .r { left: calc(100% - var(--gutter-mid) + var(--dx) * var(--cell)); translate: -50% 0; }
+
+  @media (min-width: 1360px) {
+    .sym { display: block; }
+    .big { display: none; }
+  }
+  @media (min-width: 1880px) {
+    .big { display: block; }
+  }
+</style>

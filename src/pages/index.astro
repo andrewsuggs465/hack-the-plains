@@ -32,10 +32,14 @@ const facts: { label: string; lines: Line[] }[] = [
     ],
   },
   { label: 'Who', lines: [event.who] },
-  { label: 'Registration', lines: [reg.status === 'open' ? { text: regLine, href: reg.url } : regLine] },
+  { label: 'Registration', lines: [reg.status === 'open' && reg.url ? { text: regLine, href: reg.url } : regLine] },
   { label: 'Cost', lines: [event.cost] },
   { label: 'Theme', lines: [event.theme] },
+  { label: 'Food', lines: [event.food] },
 ];
+// While registration.url is empty the button is a placeholder ("#");
+// `npm run check` lists the empty url until it is filled in.
+const canRegister = reg.status === 'open';
 
 // Highest tier first on the page, so read tiers.yaml order backwards.
 const tierOrder = sponsorship.tiers.map((t: any) => t.name).reverse();
@@ -44,6 +48,7 @@ const sponsorGroups = tierOrder
   .filter((g: any) => g.list.length);
 
 const hostNames = event.hosts.map((h: any) => h.name).join(' and ');
+const auMesh = event.hosts.find((h: any) => h.name === 'AU Mesh Club');
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -55,53 +60,82 @@ const jsonLd = {
   location: { '@type': 'Place', name: `${event.venue}, ${event.room}`, address: event.address },
   organizer: event.hosts.map((h: any) => ({ '@type': 'Organization', name: h.name, url: h.url || undefined })),
   description: event.lede.startsWith('COPY:') ? undefined : event.lede,
+  isAccessibleForFree: event.cost === 'Free',
 };
 ---
 <Layout>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
-  <section class="hero frame">
-    <div class="hero-top">
-      <h1>{event.name}</h1>
-      <p class="when"><time datetime={new Date(event.start).toISOString()}>{event.dates}</time></p>
-      <p class="muted">Hosted by {hostNames}</p>
-      <p class="lede"><Text value={event.lede} /></p>
-      <div class="actions">
-        {reg.status === 'open' && <a class="btn btn-solid" href={reg.url}>Register</a>}
-        <a class="btn btn-outline" href={url('/sponsor')}>Sponsor the event</a>
-        <a href={url('/hack-the-plains.ics')}>Add to calendar</a>
-      </div>
+  <!-- The one indulgence: the logo, large and centered. It sits on a white
+       block because the host marks in the lockup (dark blue, orange) are
+       unreadable on the blue grid. -->
+  <section class="hero frame block panel">
+    <div class="logo">
+      <img src={url(event.logo)} alt={`${event.name}, AU Mesh x Auburn University IEEE Student Branch`} width="671" height="190" />
+      <!-- Clickable area over the AU Mesh mark in the lockup (x 18.5-31%,
+           y 0-31% of the SVG). -->
+      {auMesh?.url && <a class="logo-link aumesh" href={auMesh.url} aria-label="AU Mesh Club website"></a>}
     </div>
-
-    {event.hero_art && (
-      <figure class="hero-art">
-        <img src={url(event.hero_art)} alt={event.hero_art_alt} />
-      </figure>
-    )}
-
-    <dl class="fact-grid">
-      {facts.map((f) => (
-        <div>
-          <dt>{f.label}</dt>
-          {f.lines.map((l) => (
-            <dd>{typeof l === 'string' ? <Text value={l} /> : <a href={l.href}>{l.text}</a>}</dd>
-          ))}
-        </div>
-      ))}
-    </dl>
   </section>
 
-  <section class="section frame" id="schedule">
-    <h2>Schedule</h2>
-    <div class="days">
+  <!-- The pitch, worded and ordered as on Flyer Rev. 02. -->
+  <section class="intro frame block panel">
+    <p class="when sub">
+      <time datetime={new Date(event.start).toISOString()}>{event.dates}</time>
+      <span class="muted">Hosted by {event.hosts.map((h: any, i: number) => (
+        <>{i > 0 && ' and '}{h.url ? <a href={h.url}>{h.name}</a> : h.name}</>
+      ))}</span>
+    </p>
+    <h1 class="headline">
+      {event.headline}
+      <span class="highlight">{event.headline_highlight}</span>
+    </h1>
+    <p class="pitch">{event.pitch}</p>
+    <p class="tag caption">{event.tag}</p>
+
+    <ul class="prizes">
+      {event.prizes.map((p: any) => (
+        <li><span class="amount">{p.amount}</span> <span class="caption">{p.label}</span></li>
+      ))}
+    </ul>
+
+    <div class="actions">
+      {canRegister && <a class="btn btn-solid" href={reg.url || '#'}>Register</a>}
+      <a class={`btn ${canRegister ? 'btn-outline' : 'btn-solid'}`} href={url('/sponsor')}>Sponsor the event</a>
+      <a href={url('/hack-the-plains.ics')}>Add to calendar</a>
+    </div>
+  </section>
+
+  <section class="frame block" id="details">
+    <h2 class="tab">Details</h2>
+    <div class="panel">
+      <p class="lede"><Text value={event.lede} /></p>
+      <!-- Label | rule | value rows, like the date and venue lines on the
+           flyer, with a mono label where the flyer has an icon. -->
+      <dl class="info">
+        {facts.map((f) => (
+          <div>
+            <dt class="caption">{f.label}</dt>
+            {f.lines.map((l) => (
+              <dd>{typeof l === 'string' ? <Text value={l} /> : <a href={l.href}>{l.text}</a>}</dd>
+            ))}
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="frame block" id="schedule">
+    <h2 class="tab">Schedule</h2>
+    <div class="panel days">
       {schedule.map((d: any) => (
         <div>
           <table class="day">
-            <caption>{d.day}</caption>
+            <caption class="sub">{d.day}</caption>
             <tbody>
               {d.rows.map((r: any) => (
                 <tr>
-                  <th scope="row"><Text value={r.time} /></th>
+                  <th scope="row" class="caption"><Text value={r.time} /></th>
                   <td>
                     <Text value={r.item} />
                     {r.note && <p class="muted row-note">{r.note}</p>}
@@ -116,103 +150,176 @@ const jsonLd = {
     </div>
   </section>
 
-  <section class="section frame" id="faq">
-    <h2>FAQ</h2>
-    <div class="faq prose">
-      {faq.map((f: any) => (
-        <details>
-          <summary><Text value={f.q} /></summary>
-          <p><Text value={f.a} /></p>
-        </details>
-      ))}
+  <section class="frame block" id="faq">
+    <h2 class="tab">FAQ</h2>
+    <div class="panel">
+      <div class="faq prose">
+        {faq.map((f: any) => (
+          <details>
+            <summary><Text value={f.q} /></summary>
+            <p><Text value={f.a} /></p>
+          </details>
+        ))}
+      </div>
     </div>
   </section>
 
-  <section class="section frame" id="sponsors">
-    <h2>Sponsors</h2>
-    {sponsorGroups.map((g: any) => (
-      <div class="sponsor-tier">
-        <h3>{g.tier}</h3>
-        <ul class="logos">
-          {g.list.map((s: any) => (
-            <li>
-              <a href={s.url}>{s.logo ? <img src={url(s.logo)} alt={s.name} /> : s.name}</a>
-            </li>
-          ))}
-        </ul>
+  <section class="frame block" id="sponsors">
+    <h2 class="tab">Sponsors</h2>
+    <div class="panel">
+      <p class="sponsored-by">
+        Sponsored by {event.sponsored_by.map((o: any, i: number) => (
+          <>{i > 0 && ' and '}<a href={o.url}>{o.name}</a></>
+        ))}
+      </p>
+      {sponsorGroups.map((g: any) => (
+        <div class="sponsor-tier">
+          <h3>{g.tier}</h3>
+          <ul class="logos">
+            {g.list.map((s: any) => (
+              <li>
+                <a href={s.url}>{s.logo ? <img src={url(s.logo)} alt={s.name} /> : s.name}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <div class="actions">
+        <a class="btn btn-outline" href={url('/sponsor')}>Become a sponsor</a>
+        <a href={url(sponsorship.packet)}>Sponsorship packet (PDF)</a>
       </div>
-    ))}
-    <div class="actions sponsor-actions">
-      <a class="btn btn-outline" href={url('/sponsor')}>Become a sponsor</a>
-      <a href={url(sponsorship.packet)}>Sponsorship packet (PDF)</a>
     </div>
   </section>
 </Layout>
 
 <style>
+  /* A white block three squares tall at every width (144px on phones, 288px
+     from 900px), so the next block starts on a grid line. The logo spans 8
+     squares (768px, ~217px tall) from 900px and the panel's width below.
+     aspect-ratio from the SVG's 671x190 viewBox so nothing shifts on load. */
   .hero {
-    padding-block: var(--s5) var(--s6);
+    display: grid;
+    place-items: center;
+    height: calc(3 * var(--cell));
   }
+  .logo { position: relative; width: 100%; }
+  .logo img { width: 100%; aspect-ratio: 671 / 190; }
   @media (min-width: 900px) {
-    .hero { padding-block: var(--s7); }
+    .logo { width: calc(8 * var(--cell)); }
+  }
+  .logo-link { position: absolute; }
+  .aumesh { left: 18.5%; top: 0; width: 12.5%; height: 31%; }
+
+  .intro > * + * { margin-top: var(--s5); }
+  .when { display: flex; flex-wrap: wrap; gap: 0 var(--s4); align-items: baseline; }
+  .when .muted { font-family: var(--font); font-size: 1rem; }
+
+  /* The flyer's headline: the largest type on the page after the logo. */
+  .headline {
+    font-size: clamp(2.5rem, 5vw + 1rem, 4.5rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  /* "Perfect." sits in a blue block as on the flyer. White on blue (6.3:1)
+     rather than the flyer's yellow (3.2:1), per the guide's white-or-black
+     text rule. */
+  .highlight {
+    display: block;
+    width: fit-content;
+    margin-top: var(--s2);
+    padding: 0 0.15em 0.05em;
+    background: var(--blue);
+    color: var(--white);
+  }
+  .pitch {
+    max-width: 40ch;
+    font-size: 1.25rem;
+    line-height: 1.4;
+  }
+  /* Yellow tag with black mono text, as on the flyer (9.0:1). */
+  .tag {
+    width: fit-content;
+    margin-top: var(--s4) !important;
+    padding: var(--s1) var(--s3);
+    background: var(--yellow);
+    font-size: 1.0625rem;
   }
 
-  .hero-top > * + * { margin-top: var(--s2); }
-
-  /* The one indulgence: the event name at poster size. 48px at 375px wraps
-     to two lines; capped at 112px, where it fits one line from 900px up. */
-  h1 {
-    font-size: clamp(3rem, 8vw + 1rem, 7rem);
-    font-weight: 800;
-    line-height: 0.92;
-    letter-spacing: -0.03em;
-    text-wrap: balance;
-    margin-bottom: var(--s5);
+  /* Prize blocks: blue with white text, square like every other block. */
+  .prizes {
+    list-style: none;
+    max-width: 38rem;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s3);
   }
-  .when {
-    font-size: 1.5rem;
+  .prizes li {
+    display: flex;
+    flex-direction: column;
+    /* Grow equally so stacked prizes on a phone are the same width. */
+    flex: 1 1 13rem;
+    padding: var(--s3) var(--s5) var(--s4);
+    background: var(--blue);
+    color: var(--white);
+  }
+  .amount {
+    font-size: clamp(2rem, 2vw + 1.25rem, 2.75rem);
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 1.1;
   }
-  .lede {
-    max-width: var(--measure);
-    margin-top: var(--s5) !important;
-  }
-  .hero-top .actions { margin-top: var(--s5); }
+  .prizes .caption { text-transform: uppercase; }
 
-  .hero-art { margin-top: var(--s6); }
+  .lede { max-width: var(--measure); }
 
-  /* Same construction as the schedule: bold heading on a 2px ink rule,
-     then plain lines. One column on phones, three from 900px. */
-  .fact-grid {
+  /* Details: one row per fact. Mono label, then the values behind a 2px
+     black rule, as on the flyer. One column on phones, two from 900px. */
+  .info {
     display: grid;
     gap: var(--s5) var(--s6);
     margin-top: var(--s6);
   }
-  @media (min-width: 640px) {
-    .fact-grid { grid-template-columns: repeat(2, 1fr); }
-  }
   @media (min-width: 900px) {
-    .fact-grid { grid-template-columns: repeat(3, 1fr); margin-top: var(--s7); }
+    .info { grid-template-columns: 1fr 1fr; }
   }
-  .fact-grid dt {
-    font-weight: 700;
-    padding-bottom: var(--s2);
-    margin-bottom: var(--s2);
-    border-bottom: 2px solid var(--ink);
+  /* Phones: label above the ruled values, since a label column would leave
+     the values ~140px. From 640px the label sits in its own 8rem column. */
+  .info div {
+    display: grid;
+    column-gap: var(--s4);
+    align-content: start;
   }
+  .info dt {
+    padding-top: 0.2em;
+    margin-bottom: var(--s1);
+    font-size: 0.875rem;
+    text-transform: uppercase;
+  }
+  .info dd {
+    padding-left: var(--s4);
+    border-left: 2px solid var(--ink);
+  }
+  @media (min-width: 640px) {
+    .info div { grid-template-columns: 8rem 1fr; }
+    .info dt { grid-column: 1; grid-row: span 6; margin-bottom: 0; }
+    .info dd { grid-column: 2; }
+  }
+  .info dd:first-of-type { font-weight: 650; }
 
+  /* Three days side by side need ~300px each for the mono time column plus
+     an item; that holds once the frame reaches 11 squares (1200px viewport).
+     Below that, one day under the next at reading width. */
   .days {
     display: grid;
     gap: var(--s6);
+    grid-template-columns: minmax(0, 36rem);
   }
-  @media (min-width: 900px) {
+  @media (min-width: 1200px) {
     .days { grid-template-columns: repeat(3, 1fr); }
   }
   .day { width: 100%; border-collapse: collapse; }
   .day caption {
     text-align: left;
-    font-weight: 700;
     padding-bottom: var(--s2);
     border-bottom: 2px solid var(--ink);
   }
@@ -223,11 +330,8 @@ const jsonLd = {
     border-bottom: 1px solid var(--rule);
   }
   .day th {
-    font-weight: 400;
-    color: var(--ink-2);
-    font-variant-numeric: tabular-nums;
     white-space: nowrap;
-    width: 6.5rem;
+    width: 7.5rem;
     padding-right: var(--s4);
   }
 
@@ -238,13 +342,14 @@ const jsonLd = {
   .faq details { border-bottom: 1px solid var(--rule); }
   .faq summary {
     cursor: pointer;
-    font-weight: 650;
+    font-weight: 600;
     padding-block: var(--s4);
   }
   .faq details p { padding-bottom: var(--s4); }
 
+  .sponsored-by { max-width: var(--measure); margin-bottom: var(--s5); }
   .sponsor-tier { margin-bottom: var(--s6); }
-  .sponsor-tier h3 { margin-bottom: var(--s4); color: var(--ink-2); font-weight: 400; }
+  .sponsor-tier h3 { margin-bottom: var(--s4); }
   .logos {
     list-style: none;
     padding: 0;

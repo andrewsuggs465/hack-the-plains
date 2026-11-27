@@ -1,9 +1,12 @@
 ---
 import '@fontsource-variable/libre-franklin';
+import '@fontsource/dm-mono/400.css';
+import '@fontsource/dm-mono/500.css';
 import '../styles/theme.css';
 import '../styles/base.css';
 import Org from '../components/Org.astro';
-import { url, isHome } from '../lib/url';
+import Symbols from '../components/Symbols.astro';
+import { url } from '../lib/url';
 import event from '../data/event.yaml';
 
 interface Props {
@@ -14,8 +17,8 @@ const { title, description } = Astro.props;
 const pageTitle = title ? `${title} | ${event.name}` : `${event.name} ${event.year}`;
 const desc = description ?? `${event.dates}, ${event.venue}, ${event.city}.`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-// The home page hero already shows the name at full size.
-const home = isHome(Astro.url.pathname);
+// Marks the nav link for the page you are on (Guide, Sponsor).
+const here = (path: string) => (Astro.url.pathname.replace(/\/$/, '') === url(path) ? 'page' : undefined);
 ---
 <!doctype html>
 <html lang="en">
@@ -36,76 +39,115 @@ const home = isHome(Astro.url.pathname);
     <meta property="og:image" content={new URL(url('/og.png'), Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
     -->
+    <!-- Brand faces are Acumin Pro and Auger Mono (Adobe Fonts). With a kit
+         that includes both, add its stylesheet here and theme.css uses them:
+    <link rel="stylesheet" href="https://use.typekit.net/KITID.css" />
+    -->
     <slot name="head" />
   </head>
   <body>
-    <header class="site-header frame">
-      {!home && <a class="wordmark" href={url('/')}>{event.name}</a>}
-      <nav aria-label="Main">
-        <a href={url('/#schedule')}>Schedule</a>
-        <a href={url('/#faq')}>FAQ</a>
-        <a href={url('/guide')}>Guide</a>
-        <a href={url('/sponsor')}>Sponsor</a>
-      </nav>
+    <Symbols />
+    <header class="site-header">
+      <div class="frame bar">
+        <a class="wordmark" href={url('/')}>
+          <img src={url(event.logo_mark)} alt={`${event.name} home`} width="671" height="140" />
+        </a>
+        <nav aria-label="Main">
+          <a href={url('/#schedule')}>Schedule</a>
+          <a href={url('/#faq')}>FAQ</a>
+          <a href={url('/guide')} aria-current={here('/guide')}>Guide</a>
+          <a href={url('/sponsor')} aria-current={here('/sponsor')}>Sponsor</a>
+        </nav>
+      </div>
     </header>
 
     <main>
       <slot />
     </main>
 
-    <footer class="site-footer">
-      <div class="frame">
-        <div class="orgs">
-          <div>
-            <p class="muted">Hosted by</p>
-            <div class="org-row">{event.hosts.map((o: any) => <Org org={o} />)}</div>
-          </div>
-          <div>
-            <p class="muted">In partnership with</p>
-            <div class="org-row">{event.partners.map((o: any) => <Org org={o} />)}</div>
-          </div>
+    <footer class="site-footer frame block panel">
+      <div class="orgs">
+        <div>
+          <p class="caption">Hosted by</p>
+          <div class="org-row">{event.hosts.map((o: any) => <Org org={o} />)}</div>
         </div>
-        <p class="footer-links">
-          <a href={`mailto:${event.email}`}>{event.email}</a>
-          <a href={url('/conduct')}>Code of Conduct</a>
-        </p>
-        <p class="muted disclaimer">{event.disclaimer}</p>
+        <div>
+          <p class="caption">Sponsored by</p>
+          <div class="org-row">{event.sponsored_by.map((o: any) => <Org org={o} />)}</div>
+        </div>
+        <div>
+          <p class="caption">In partnership with</p>
+          <div class="org-row">{event.partners.map((o: any) => <Org org={o} />)}</div>
+        </div>
       </div>
+      <p class="footer-links">
+        <a href={`mailto:${event.email}`}>{event.email}</a>
+        <a href={url('/conduct')}>Code of Conduct</a>
+      </p>
+      <p class="muted disclaimer">{event.disclaimer}</p>
     </footer>
   </body>
 </html>
 
 <style>
+  /* Sticky banner: a white strip, like the guide's white blocks, with a 2px
+     black rule under it echoing the logo's black outline. 72px tall (--banner)
+     so the logo reads at 48px; base.css offsets the first block so the page
+     under it still starts on a grid line. */
   .site-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--s2) var(--s5);
-    padding-block: var(--s4);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    min-height: var(--banner);
+    background: var(--white);
+    border-bottom: 2px solid var(--black);
   }
-  .wordmark {
-    color: var(--ink);
-    font-weight: 750;
-    text-decoration: none;
+  /* Phones: logo on a 40px row, nav on a 30px row under it. A logo big
+     enough to read (30px, ~144px wide) and the nav don't fit on one 336px
+     line. From 640px they share one row. */
+  .bar {
+    height: calc(var(--banner) - 2px);
+    display: grid;
+    grid-template-rows: 40px 30px;
+    align-items: center;
   }
+  @media (min-width: 640px) {
+    .bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s5);
+    }
+  }
+  .wordmark { display: block; justify-self: start; }
+  .wordmark img { height: 30px; width: auto; }
+  /* 48px tall (~230px wide) from 640px, leaving 11px above and below. */
+  @media (min-width: 640px) { .wordmark img { height: 48px; } }
+
+  /* Four links at 14px with 12px gaps measure ~215px, inside 336px. */
   .site-header nav {
     display: flex;
-    gap: var(--s5);
+    gap: var(--s3);
+    font-size: 0.875rem;
   }
-  /* Under 640px the wordmark and nav do not fit on one 343px line, so the
-     nav wraps and stays left-aligned under it. */
   @media (min-width: 640px) {
-    .site-header nav { margin-left: auto; }
+    .site-header nav { gap: var(--s5); font-size: 1rem; }
+    .site-header nav a { padding-block: var(--s2); }
   }
-  /* Nav links are plain text until hovered; the underline marks the target,
-     there is no "current page" state on a three-link site. */
-  .site-header nav a { color: var(--ink); text-decoration: none; }
-  .site-header nav a:hover { color: var(--accent); text-decoration: underline; }
+  .site-header nav a {
+    color: var(--ink);
+    font-weight: 500;
+    text-decoration: none;
+    /* 4px padding on phones (fits the 30px nav row), 8px from 640px. */
+    padding-block: var(--s1);
+    line-height: 1.2;
+    /* Room for the current-page bar without shifting text. */
+    border-bottom: 3px solid transparent;
+  }
+  .site-header nav a:hover { color: var(--link); text-decoration: underline; }
+  /* The page you are on gets a blue bar, the one place color marks state. */
+  .site-header nav a[aria-current='page'] { border-bottom-color: var(--blue); }
 
-  .site-footer {
-    border-top: 1px solid var(--rule);
-    padding-block: var(--s6) var(--s7);
-  }
   .orgs {
     display: flex;
     flex-wrap: wrap;
@@ -118,11 +160,11 @@ const home = isHome(Astro.url.pathname);
     align-items: center;
     gap: var(--s3) var(--s5);
   }
-  .disclaimer { margin-top: var(--s4); font-size: 0.875rem; }
   .footer-links {
     display: flex;
     flex-wrap: wrap;
     gap: var(--s2) var(--s5);
     margin-top: var(--s6);
   }
+  .disclaimer { margin-top: var(--s4); font-size: 0.875rem; }
 </style>

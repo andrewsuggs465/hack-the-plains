@@ -8,9 +8,10 @@ const has = (b: any, tier: string) => b.tiers.includes(tier);
 const mail = `mailto:${event.email}?subject=${encodeURIComponent(`${event.name} ${event.year} sponsorship`)}`;
 ---
 <Layout title="Sponsor" description={sp.lede}>
-  <section class="intro frame">
-    <h1>Sponsor {event.name}</h1>
-    <p class="muted">{event.dates}, {event.city}</p>
+  <section class="frame block">
+    <h1 class="tab">Sponsor {event.name}</h1>
+    <div class="panel intro">
+    <p class="sub">{event.dates}, {event.city}</p>
     <p class="prose">{sp.lede}</p>
     <div class="actions">
       {event.sponsor_form
@@ -21,10 +22,12 @@ const mail = `mailto:${event.email}?subject=${encodeURIComponent(`${event.name} 
     <dl class="facts summary">
       {sp.summary.map((r: any) => <div><dt>{r.label}</dt><dd>{r.value}</dd></div>)}
     </dl>
+    </div>
   </section>
 
-  <section class="section frame" id="tiers">
-    <h2>What you get</h2>
+  <section class="frame block" id="tiers">
+    <h2 class="tab">What you get</h2>
+    <div class="panel">
 
     <!-- Wide screens: one matrix. Under 640px, 5 columns leave under 170px
          for benefit text, so each tier becomes its own list instead. -->
@@ -67,9 +70,10 @@ const mail = `mailto:${event.email}?subject=${encodeURIComponent(`${event.name} 
     </div>
 
     <p class="prose muted note">{sp.tier_note}</p>
+    </div>
   </section>
 
-  <section class="section frame two-col">
+  <section class="frame block panel two-col">
     <div class="prose">
       <h2>What we get</h2>
       <p>{sp.funding_intro}</p>
@@ -85,34 +89,27 @@ const mail = `mailto:${event.email}?subject=${encodeURIComponent(`${event.name} 
     </div>
   </section>
 
-  <section class="section frame">
-    <h2>{sp.closing}</h2>
-    <p>{sp.closing_detail}</p>
-    <p class="actions closing"><a class="btn btn-solid" href={mail}>{event.email}</a></p>
+  <section class="frame block">
+    <h2 class="tab">{sp.closing}</h2>
+    <div class="panel">
+      <p>{sp.closing_detail}</p>
+      <p class="actions closing"><a class="btn btn-solid" href={mail}>{event.email}</a></p>
+    </div>
   </section>
 </Layout>
 
 <style>
-  .intro {
-    padding-block: var(--s6) var(--s7);
-  }
   .intro > * + * { margin-top: var(--s4); }
   .intro .actions { margin-top: var(--s5); }
   .summary { margin-top: var(--s6) !important; max-width: 52rem; }
 
-  h1 {
-    font-size: clamp(2.25rem, 4vw + 1rem, 3.5rem);
-    font-weight: 800;
-    line-height: 1;
-    letter-spacing: -0.02em;
-    text-wrap: balance;
-  }
+  h1 { text-wrap: balance; }
 
   .price {
     display: block;
     font-weight: 400;
-    color: var(--ink-2);
-    font-variant-numeric: tabular-nums;
+    font-family: var(--mono);
+    font-size: 0.9375rem;
   }
 
   .matrix {
@@ -128,11 +125,14 @@ const mail = `mailto:${event.email}?subject=${encodeURIComponent(`${event.name} 
   }
   .matrix thead th { font-weight: 700; vertical-align: bottom; border-bottom: 2px solid var(--ink); }
   .matrix tbody th { text-align: left; font-weight: 400; padding-left: 0; }
-  .matrix td { color: var(--accent); font-weight: 700; width: 7rem; }
+  .matrix td { color: var(--blue); font-weight: 700; width: 7rem; }
   .matrix .no { color: var(--rule); }
 
   .tier-lists { display: grid; gap: var(--s6); }
   .tier h3 {
+    font-family: var(--font);
+    font-weight: 700;
+    font-size: 1.0625rem;
     display: flex;
     gap: var(--s3);
     align-items: baseline;

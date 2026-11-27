@@ -11,8 +11,8 @@
       note: Rules, expectations, and logistics.
     - time: 7:00 PM
       item: Brainstorming phase
-    - time: 7:00–8:00 PM
-      item: Advisor check-in 1
+    - time: 7:00 PM
+      item: Mentor check-in 1
     - time: 8:00 PM
       item: Build phase
       note: Project work can officially begin.
@@ -25,11 +25,11 @@
     - time: 9:00 AM
       item: Breakfast
     - time: 11:00 AM
-      item: Advisor check-in 2
+      item: Mentor check-in 2
     - time: 12:00 PM
       item: Lunch
     - time: 5:00 PM
-      item: Advisor check-in 3
+      item: Mentor check-in 3
     - time: 6:00 PM
       item: Dinner
     - time: 8:00 PM
@@ -39,7 +39,7 @@
     - time: 7:00 AM
       item: Breakfast
     - time: 8:00 AM
-      item: Final advisor check-in
+      item: Final mentor check-in
     - time: 8:00 AM
       item: Makerspace opens
     - time: 10:00 AM

@@ -1,8 +1,5 @@
-/* Layout and type. Colors come from theme.css only. */
+/* Layout and type. Colors and faces come from theme.css only. */
 :root {
-  --font: 'Libre Franklin Variable', 'Libre Franklin', 'Franklin Gothic Medium',
-    'Franklin Gothic', Arial, sans-serif;
-
   --s1: 4px;
   --s2: 8px;
   --s3: 12px;
@@ -11,19 +8,23 @@
   --s6: 40px;
   --s7: 64px;
 
-  /* 72rem holds the hero and the facts list side by side with room for a
-     65ch measure in the left column. Wider screens get even gutters. */
-  --frame: 72rem;
+  /* One square of The Grid. 48px at phone width gives 7 squares across
+     375px; 96px from 900px gives 9 to 11. */
+  --cell: 48px;
+  /* The guide blocks out text by full and half squares. */
+  --half: calc(var(--cell) / 2);
+  /* Sticky banner height in Layout.astro. */
+  --banner: 72px;
+  /* Scale for the schematic symbols: 12px per KiCad mm puts their 1.27mm
+     labels at 15px, readable like the flyer's, and 0.15mm strokes at 1.8px. */
+  --mm: 12px;
+
   /* 65 characters keeps body lines in the 45 to 75 range readers scan best. */
   --measure: 65ch;
-  /* 16px side gutter at 375px leaves a 343px column. */
-  --gutter: var(--s4);
-
-  --radius: 2px;
 }
 
-@media (min-width: 640px) {
-  :root { --gutter: var(--s6); }
+@media (min-width: 900px) {
+  :root { --cell: 96px; }
 }
 
 *,
@@ -33,47 +34,105 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* In-page links (#schedule, #faq) land below the sticky banner. */
+  scroll-padding-top: var(--banner);
 }
 
+/* The Grid. The tile is centered, so its vertical lines sit at
+   center ± cell/2; a frame an odd number of cells wide lands on them. */
 body {
+  position: relative;
   margin: 0;
-  background: var(--paper);
+  background: var(--ground) url('/grid.svg') center top / var(--cell) var(--cell) repeat;
   color: var(--ink);
   font-family: var(--font);
-  /* 17px body: Libre Franklin has a small x-height, 16px reads cramped. */
+  /* Brand body is Acumin Light. 350 on the fallback keeps the light color
+     without the thin strokes 300 has at 17px. */
+  font-weight: 350;
+  /* 17px: Libre Franklin has a small x-height, 16px reads cramped. */
   font-size: 1.0625rem;
   line-height: 1.55;
 }
 
 h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
 
-h2 {
-  font-size: 1.5rem;
+/* Header: brand "Header", the largest type in a block. */
+h1, h2 {
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.1;
   letter-spacing: -0.01em;
 }
+h1 { font-size: clamp(2rem, 3vw + 1.25rem, 3rem); }
+h2 { font-size: clamp(1.5rem, 1.5vw + 1rem, 2rem); }
 
-h3 {
-  font-size: 1.0625rem;
-  font-weight: 700;
+/* Subheader: brand Auger Mono Regular, second largest. */
+h3, .sub {
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: 1.25rem;
+  line-height: 1.3;
 }
+
+/* Caption: brand Auger Mono Medium. Labels and machine data (times). */
+.caption {
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: 0.9375rem;
+}
+
+strong, b { font-weight: 650; }
 
 img { max-width: 100%; height: auto; display: block; }
 
-a { color: var(--accent); text-underline-offset: 0.15em; }
-a:hover { color: var(--accent-strong); }
+a { color: var(--link); text-underline-offset: 0.15em; }
+a:hover { color: var(--ink); }
 
+/* Black ring with a white halo stays visible on both blue and white. */
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 3px solid var(--black);
   outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--white);
 }
 
-/* Width, not padding, so section rules line up with the content edge
-   instead of running into the gutter. */
+/* Frame width is the largest odd number of cells that fits with a 16px
+   gutter each side, capped at 11 (1056px at 96px cells). */
 .frame {
-  width: min(100% - 2 * var(--gutter), var(--frame));
+  width: min(100% - 32px, 66rem);
+  width: min(round(down, 100% - 32px + var(--cell), 2 * var(--cell)) - var(--cell), 11 * var(--cell));
   margin-inline: auto;
+}
+
+/* A white block on the grid. Blocks are separated by one square of grid. */
+.block { margin-top: var(--cell); }
+/* Keep content above the symbol layer in Symbols.astro. */
+main, .site-footer { position: relative; }
+.block:last-child { margin-bottom: var(--cell); }
+/* The first block starts on a grid line below the 72px banner: at 144px
+   (three 48px squares) on phones, at 192px (two 96px squares) from 900px. */
+main > .block:first-child { margin-top: calc(3 * var(--cell) - var(--banner)); }
+@media (min-width: 900px) {
+  main > .block:first-child { margin-top: calc(2 * var(--cell) - var(--banner)); }
+}
+
+.panel {
+  background: var(--panel);
+  padding: var(--half);
+}
+
+/* The heading tab from the guide: a white block sitting on the panel's
+   top-left edge, one square tall, at least three squares wide. */
+.tab {
+  display: flex;
+  align-items: flex-end;
+  width: fit-content;
+  min-width: calc(3 * var(--cell));
+  min-height: var(--cell);
+  max-width: 100%;
+  padding: var(--s3) var(--half) 0;
+  background: var(--panel);
+  /* Overlap the panel by 1px so no seam shows at fractional zoom levels. */
+  position: relative;
+  margin-bottom: -1px;
 }
 
 .prose { max-width: var(--measure); }
@@ -81,32 +140,21 @@ a:hover { color: var(--accent-strong); }
 
 .muted { color: var(--ink-2); }
 
-/* Sections are separated by a rule, not a background shift: nothing on
-   this page is nested deeply enough to need a second surface color. */
-.section {
-  padding-block: var(--s6);
-  border-top: 1px solid var(--rule);
-}
-@media (min-width: 900px) {
-  .section { padding-block: var(--s7); }
-}
-.section > h2 { margin-bottom: var(--s5); }
-
-/* Buttons. One solid (the primary action), one outlined. */
+/* Buttons. Square corners like every block. The solid one is yellow with a
+   black edge, the same pairing as the logo. */
 .btn {
   display: inline-block;
   padding: var(--s3) var(--s5);
-  border: 2px solid var(--accent);
-  border-radius: var(--radius);
+  border: 2px solid var(--black);
   font: inherit;
   font-weight: 650;
+  color: var(--ink);
   text-decoration: none;
   line-height: 1.2;
 }
-.btn-solid { background: var(--accent); color: var(--paper); }
-.btn-solid:hover { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--paper); }
-.btn-outline { color: var(--accent); }
-.btn-outline:hover { border-color: var(--accent-strong); color: var(--accent-strong); }
+.btn-solid { background: var(--yellow); }
+.btn-outline { background: var(--white); }
+.btn:hover { background: var(--black); color: var(--white); }
 
 .actions {
   display: flex;
@@ -115,7 +163,7 @@ a:hover { color: var(--accent-strong); }
   align-items: center;
 }
 
-/* Ruled definition list: label column, value column. Used for event facts. */
+/* Ruled definition list: label column, value column. */
 .facts { border-top: 1px solid var(--rule); }
 .facts div {
   display: grid;
@@ -124,7 +172,7 @@ a:hover { color: var(--accent-strong); }
   padding-block: var(--s3);
   border-bottom: 1px solid var(--rule);
 }
-.facts dt { color: var(--ink-2); }
+.facts dt { font-weight: 650; }
 
 /* Unwritten copy. Visible on purpose so it cannot ship unnoticed. */
 .copy-todo {
@@ -143,5 +191,5 @@ a:hover { color: var(--accent-strong); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  a, .btn { transition: color 120ms, background-color 120ms, border-color 120ms; }
+  a, .btn { transition: color 120ms, background-color 120ms; }
 }

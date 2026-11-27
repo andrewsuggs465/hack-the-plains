@@ -3,15 +3,32 @@ import Layout from '../layouts/Layout.astro';
 import Text from '../components/Text.astro';
 import guide from '../data/guide.yaml';
 import { url } from '../lib/url';
+
+// Groups sections under their part heading (Before the event, During the
+// event, Sunday). A section with `part` starts a new group.
+const parts: { name: string; id: string; sections: any[] }[] = [];
+for (const r of guide) {
+  if (r.part || !parts.length) {
+    const name = r.part ?? '';
+    parts.push({ name, id: name.toLowerCase().replace(/[^a-z]+/g, '-'), sections: [] });
+  }
+  parts[parts.length - 1].sections.push(r);
+}
 ---
 <Layout title="Participant guide">
-  <section class="frame page">
-    <h1>Participant guide</h1>
+  <section class="frame block">
+    <h1 class="tab">Participant guide</h1>
 
-    <div class="guide">
-      {guide.map((r: any) => (
+    <div class="panel"><div class="guide">
+      <nav class="jump" aria-label="Guide sections">
+        {parts.map((p) => <a href={`#${p.id}`}>{p.name}</a>)}
+      </nav>
+      {parts.map((p) => (
+        <section class="part" id={p.id}>
+          <h2>{p.name}</h2>
+          {p.sections.map((r: any) => (
         <section>
-          <h2>{r.title}</h2>
+          <h3>{r.title}</h3>
           {r.text && <p><Text value={r.text} /></p>}
           {r.times && (
             <table>
@@ -25,32 +42,36 @@ import { url } from '../lib/url';
           {r.more && [r.more].flat().map((m: string) => <p><Text value={m} /></p>)}
           {r.link && <p class="link"><a href={url(r.link.href)}>{r.link.text}</a></p>}
         </section>
+          ))}
+        </section>
       ))}
-    </div>
+    </div></div>
   </section>
 </Layout>
 
 <style>
-  .page { padding-block: var(--s6) var(--s7); }
-  h1 {
-    font-size: clamp(2.25rem, 4vw + 1rem, 3.5rem);
-    font-weight: 800;
-    line-height: 1;
-    letter-spacing: -0.02em;
-    margin-bottom: var(--s6);
-  }
-
   /* One column at the 65ch measure: the guide is read top to bottom, and the
      time tables stay narrow enough to scan. */
   .guide {
     display: grid;
-    gap: var(--s6);
+    gap: var(--s7);
     max-width: var(--measure);
   }
+  .part { display: grid; gap: var(--s6); }
 
-  /* Same construction as the schedule: bold heading on a 2px ink rule. */
-  .guide h2 {
-    font-size: inherit;
+  /* Links to the three parts, so the long page can be skipped through. */
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2) var(--s5);
+    margin-bottom: calc(-1 * var(--s5));
+  }
+
+  /* Part headings: the page's second level, in the Acumin header style. */
+  .part > h2 { margin-bottom: calc(-1 * var(--s3)); }
+
+  /* Same construction as the schedule: mono subheader on a 2px ink rule. */
+  .guide h3 {
     padding-bottom: var(--s2);
     margin-bottom: var(--s3);
     border-bottom: 2px solid var(--ink);
@@ -68,9 +89,9 @@ import { url } from '../lib/url';
     border-bottom: 1px solid var(--rule);
   }
   th {
-    font-weight: 400;
-    color: var(--ink-2);
-    font-variant-numeric: tabular-nums;
+    font-family: var(--mono);
+    font-weight: 500;
+    font-size: 0.9375rem;
     white-space: nowrap;
     width: 11rem;
     padding-right: var(--s4);

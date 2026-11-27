@@ -1,0 +1,53 @@
+# The /conduct page. Sections show in the order written.
+# Each section has a title, plus any of text, quote, list, more, and link.
+# link can be one {text, href} or a list of them, each on its own line.
+# Wrap words in **double asterisks** to bold them.
+# Sources: AU Mesh Club constitution (non-discrimination clause), Auburn's
+# Code of Student Conduct, and the Makerspace training waiver.
+
+intro: "Hack the Plains is held on Auburn University premises and run by student organizations. Everyone at the event, including participants, mentors, judges, sponsors, and organizers, must follow this code from check-in Friday through dismissal Sunday."
+
+sections:
+  - title: Non-discrimination
+    text: "Hack the Plains follows Auburn Student Involvement's non-discrimination clause:"
+    quote: "Auburn University Non-Discrimination Clause: participation is restricted to regularly enrolled Auburn University Students, faculty, and staff. Student Involvement programs are open to all students and do not discriminate against individuals on the basis of sex, (sexual orientation, gender identity, and gender expression), race, color, religion, national origin, age, disability, genetic information or protected veteran status (collectively, “Protected Status”)."
+    more: "Harassing or excluding anyone on the basis of a Protected Status is a violation of this code."
+
+  - title: Auburn's Code of Student Conduct
+    text: "Every participant is an Auburn student and is held to Auburn's **Code of Student Conduct** for the whole event. Among other things, it prohibits:"
+    list:
+      - "Physical abuse, threats, intimidation, harassment, stalking, or coercion"
+      - "Theft, vandalism, or damage to property"
+      - "Dishonesty, including giving false information to university officials"
+      - "Disorderly, lewd, or indecent conduct"
+      - "Drug and alcohol use or possession, except where law and university policy expressly allow it"
+      - "Failing to follow the instructions of a university official"
+    link:
+      text: Auburn University Code of Student Conduct
+      href: https://auburnpub.cfmnetwork.com/B.aspx?BookId=12548&PageId=462027
+
+  - title: Makerspace rules
+    text: "The build happens in the Auburn Makerspace, and its rules apply to everyone working there."
+    list:
+      - "Complete the Makerspace Basic Safety Training before the event."
+      - "Wear the attire and personal protective equipment the Makerspace requires, including safety glasses. Do not enter the work area without them."
+      - "Do not use any machine, tool, chemical, or equipment you have not been trained on or given permission to use."
+      - "Follow Makerspace staff instructions. Staff will stop any activity they consider unsafe."
+      - "The waiver you signed during training applies for the whole event."
+    more: "Breaking Makerspace rules can cost you your Makerspace privileges."
+    link:
+      - text: Makerspace Basic Safety Training
+        href: https://makerspace.eng.auburn.edu/training/1
+      - text: Makerspace safety waiver
+        href: https://makerspace.eng.auburn.edu/training/1/safety-waiver
+
+  - title: Reporting a problem
+    text: "If someone makes you or others feel unsafe or unwelcome, or you see something that breaks this code, **tell an organizer**. Find one in person during the event, or email aumeshclub@outlook.com."
+    more: "You can also report directly to Auburn Student Conduct."
+
+  - title: Emergencies
+    text: "**Call 911 first.** Stay with the person if it is safe to do so and tell an organizer."
+    more: "Auburn's Medical Assistance Policy (Code of Student Conduct, Section XII) exists so that students call for help without hesitating."
+
+  - title: Consequences
+    text: "Organizers may remove anyone from the event who breaks this code. Violations may also be reported to Auburn Student Conduct."
