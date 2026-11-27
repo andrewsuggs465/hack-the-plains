@@ -13,8 +13,9 @@
   --cell: 48px;
   /* The guide blocks out text by full and half squares. */
   --half: calc(var(--cell) / 2);
-  /* Sticky banner height in Layout.astro. */
-  --banner: 72px;
+  /* Sticky banner height in Layout.astro: nav only on phones, logo and
+     nav from 640px. */
+  --banner: 48px;
   /* Scale for the schematic symbols: 12px per KiCad mm puts their 1.27mm
      labels at 15px, readable like the flyer's, and 0.15mm strokes at 1.8px. */
   --mm: 12px;
@@ -23,6 +24,9 @@
   --measure: 65ch;
 }
 
+@media (min-width: 640px) {
+  :root { --banner: 72px; }
+}
 @media (min-width: 900px) {
   :root { --cell: 96px; }
 }
@@ -107,9 +111,13 @@ a:hover { color: var(--ink); }
 /* Keep content above the symbol layer in Symbols.astro. */
 main, .site-footer { position: relative; }
 .block:last-child { margin-bottom: var(--cell); }
-/* The first block starts on a grid line below the 72px banner: at 144px
-   (three 48px squares) on phones, at 192px (two 96px squares) from 900px. */
-main > .block:first-child { margin-top: calc(3 * var(--cell) - var(--banner)); }
+/* The first block starts on a grid line below the banner: at 96px on
+   phones (48px banner), 144px from 640px (72px banner, 48px squares), and
+   192px from 900px (96px squares). */
+main > .block:first-child { margin-top: calc(2 * var(--cell) - var(--banner)); }
+@media (min-width: 640px) {
+  main > .block:first-child { margin-top: calc(3 * var(--cell) - var(--banner)); }
+}
 @media (min-width: 900px) {
   main > .block:first-child { margin-top: calc(2 * var(--cell) - var(--banner)); }
 }

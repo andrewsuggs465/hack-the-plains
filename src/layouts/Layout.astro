@@ -91,55 +91,50 @@ const here = (path: string) => (Astro.url.pathname.replace(/\/$/, '') === url(pa
 
 <style>
   /* Sticky banner: a white strip, like the guide's white blocks, with a 2px
-     black rule under it echoing the logo's black outline. 72px tall (--banner)
-     so the logo reads at 48px; base.css offsets the first block so the page
-     under it still starts on a grid line. */
+     black rule under it echoing the logo's black outline. --banner is 48px
+     on phones (nav only) and 72px from 640px (logo at 48px plus nav);
+     base.css offsets the first block so the page under it starts on a grid
+     line. */
   .site-header {
     position: sticky;
     top: 0;
     z-index: 10;
-    min-height: var(--banner);
+    height: var(--banner);
     background: var(--white);
     border-bottom: 2px solid var(--black);
   }
-  /* Phones: logo on a 40px row, nav on a 30px row under it. A logo big
-     enough to read (30px, ~144px wide) and the nav don't fit on one 336px
-     line. From 640px they share one row. */
   .bar {
-    height: calc(var(--banner) - 2px);
-    display: grid;
-    grid-template-rows: 40px 30px;
+    height: 100%;
+    display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: var(--s5);
   }
-  @media (min-width: 640px) {
-    .bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--s5);
-    }
-  }
-  .wordmark { display: block; justify-self: start; }
-  .wordmark img { height: 30px; width: auto; }
-  /* 48px tall (~230px wide) from 640px, leaving 11px above and below. */
-  @media (min-width: 640px) { .wordmark img { height: 48px; } }
 
-  /* Four links at 14px with 12px gaps measure ~215px, inside 336px. */
+  /* Phones get no logo in the banner: the wordmark heads the home page, and
+     at phone width a readable logo would push the nav onto a second row. */
+  .wordmark { display: none; }
+  .wordmark img { height: 48px; width: auto; }
+  @media (min-width: 640px) { .wordmark { display: block; } }
+
+  /* Phones: the four links spread across the full width at 16px, each with
+     a 44px-tall tap target. From 640px they sit together on the right. */
   .site-header nav {
     display: flex;
-    gap: var(--s3);
-    font-size: 0.875rem;
+    flex: 1;
+    justify-content: space-between;
+    font-size: 1rem;
   }
   @media (min-width: 640px) {
-    .site-header nav { gap: var(--s5); font-size: 1rem; }
-    .site-header nav a { padding-block: var(--s2); }
+    .site-header nav { flex: none; gap: var(--s5); }
   }
   .site-header nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
     color: var(--ink);
     font-weight: 500;
     text-decoration: none;
-    /* 4px padding on phones (fits the 30px nav row), 8px from 640px. */
-    padding-block: var(--s1);
     line-height: 1.2;
     /* Room for the current-page bar without shifting text. */
     border-bottom: 3px solid transparent;

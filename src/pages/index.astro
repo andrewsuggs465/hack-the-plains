@@ -66,16 +66,19 @@ const jsonLd = {
 <Layout>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
-  <!-- The one indulgence: the logo, large and centered. It sits on a white
-       block because the host marks in the lockup (dark blue, orange) are
-       unreadable on the blue grid. -->
+  <!-- The one indulgence: the logo, large and centered. From 640px it is the
+       full lockup on a white block, because the host marks (dark blue,
+       orange) are unreadable on the blue grid. On phones, where those marks
+       would be too small to read anyway, it is the wordmark alone, straight
+       on the grid: yellow with a black outline on blue, a brand pairing. -->
   <section class="hero frame block panel">
-    <div class="logo">
+    <picture class="logo">
+      <source media="(max-width: 639px)" srcset={url(event.logo_mark)} />
       <img src={url(event.logo)} alt={`${event.name}, AU Mesh x Auburn University IEEE Student Branch`} width="671" height="190" />
       <!-- Clickable area over the AU Mesh mark in the lockup (x 18.5-31%,
            y 0-31% of the SVG). -->
       {auMesh?.url && <a class="logo-link aumesh" href={auMesh.url} aria-label="AU Mesh Club website"></a>}
-    </div>
+    </picture>
   </section>
 
   <!-- The pitch, worded and ordered as on Flyer Rev. 02. -->
@@ -193,22 +196,37 @@ const jsonLd = {
 </Layout>
 
 <style>
-  /* A white block three squares tall at every width (144px on phones, 288px
-     from 900px), so the next block starts on a grid line. The logo spans 8
-     squares (768px, ~217px tall) from 900px and the panel's width below.
-     aspect-ratio from the SVG's 671x190 viewBox so nothing shifts on load. */
+  /* Phones: the wordmark on the open grid, two squares (96px) tall, full
+     frame width (336px, ~70px tall). aspect-ratio from each SVG's viewBox
+     (671x140 wordmark, 671x190 lockup) so nothing shifts on load. */
   .hero {
     display: grid;
     place-items: center;
-    height: calc(3 * var(--cell));
+    height: calc(2 * var(--cell));
+    padding: 0;
+    background: none;
   }
-  .logo { position: relative; width: 100%; }
-  .logo img { width: 100%; aspect-ratio: 671 / 190; }
+  .logo { position: relative; display: block; width: 100%; }
+  .logo img { width: 100%; aspect-ratio: 671 / 140; }
+  .logo-link { display: none; }
+
+  /* From 640px: the full lockup on a white block. Four 48px squares (192px)
+     tall up to 900px, where the frame-wide lockup is ~136px tall; three 96px
+     squares (288px) from 900px, where it is 8 squares (768px) wide. */
+  @media (min-width: 640px) {
+    .hero {
+      height: calc(4 * var(--cell));
+      padding: var(--half);
+      background: var(--panel);
+    }
+    .logo img { aspect-ratio: 671 / 190; }
+    .logo-link { display: block; position: absolute; }
+    .aumesh { left: 18.5%; top: 0; width: 12.5%; height: 31%; }
+  }
   @media (min-width: 900px) {
+    .hero { height: calc(3 * var(--cell)); }
     .logo { width: calc(8 * var(--cell)); }
   }
-  .logo-link { position: absolute; }
-  .aumesh { left: 18.5%; top: 0; width: 12.5%; height: 31%; }
 
   .intro > * + * { margin-top: var(--s5); }
   .when { display: flex; flex-wrap: wrap; gap: 0 var(--s4); align-items: baseline; }
