@@ -47,6 +47,9 @@ const sponsorGroups = tierOrder
   .map((tier: string) => ({ tier, list: sponsors.filter((s: any) => s.tier === tier) }))
   .filter((g: any) => g.list.length);
 
+const helpers = event.helpers;
+const helperHref = helpers.form
+  || `mailto:${event.email}?subject=${encodeURIComponent(`${event.name} ${event.year} mentor or volunteer`)}`;
 const hostNames = event.hosts.map((h: any) => h.name).join(' and ');
 const auMesh = event.hosts.find((h: any) => h.name === 'AU Mesh Club');
 
@@ -163,6 +166,24 @@ const jsonLd = {
             <p><Text value={f.a} /></p>
           </details>
         ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="frame block" id="help">
+    <h2 class="tab">Mentor or volunteer</h2>
+    <div class="panel">
+      <dl class="info roles">
+        {helpers.roles.map((r: any) => (
+          <div>
+            <dt class="caption">{r.title}</dt>
+            <dd>{r.who}</dd>
+            <dd><Text value={r.text} /></dd>
+          </div>
+        ))}
+      </dl>
+      <div class="actions help-actions">
+        <a class="btn btn-solid" href={helperHref}>{helpers.form ? 'Sign up to help' : `Email ${event.email}`}</a>
       </div>
     </div>
   </section>
@@ -364,6 +385,8 @@ const jsonLd = {
     padding-block: var(--s4);
   }
   .faq details p { padding-bottom: var(--s4); }
+
+  .help-actions { margin-top: var(--s6); }
 
   .sponsored-by { max-width: var(--measure); margin-bottom: var(--s5); }
   .sponsor-tier { margin-bottom: var(--s6); }

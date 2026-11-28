@@ -15,7 +15,7 @@ venue: Brown-Kopel Engineering Student Achievement Center
 room: Grand Hall, third floor
 address: 152 Wilmore Dr, Auburn, AL 36849   # also used for the map link
 city: Auburn University, Auburn, AL
-who: Up to 60 Auburn students
+who: Up to 60 Auburn undergraduates
 cost: Free
 theme: Sustainability
 food: Provided all weekend
@@ -31,7 +31,7 @@ prizes:
   - amount: $250
     label: Cash prize for runner-up
 
-lede: "Get a design problem Friday night, build a working solution in the Makerspace, and demo it live on Sunday. Bring a team of up to five or join one at registration."
+lede: "Get a design problem Friday night, build a working solution in the Makerspace, and demo it live on Sunday. Bring a team of two to five or join one at registration."
 
 # status: upcoming | open | closed
 #   upcoming  shows "Registration opens <opens>", no button
@@ -43,6 +43,18 @@ registration:
   url: https://auburn.qualtrics.com/jfe/form/SV_71XZi0rPkPIcz2K
 
 sponsor_form: ""   # sponsor interest form link, TBD
+
+# "Mentor or volunteer" section on the home page. Until form is set, the
+# button opens an email to the organizers instead.
+helpers:
+  form: ""
+  roles:
+    - title: Mentors
+      who: Auburn graduate students
+      text: "Each team is paired with a graduate student mentor, who meets the team at four check-ins: Friday 7:00 PM, Saturday 11:00 AM and 5:00 PM, and Sunday 8:00 AM."
+    - title: Volunteers
+      who: Anyone who wants to help run the event
+      text: "Help setup, teardown, or help with catering, registration, and decoration."
 email: aumeshclub@outlook.com
 disclaimer: Built by Claude. All content by organizers. Graphic design by humans.
 
